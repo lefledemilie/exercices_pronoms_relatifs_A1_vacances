@@ -1,0 +1,310 @@
+
+<style>
+  .ex-section { margin: 0 0 2rem; }
+  .ex-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .ex-sub { font-size: 13px; color: var(--color-text-secondary); margin: 0 0 1rem; }
+  .ex-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin: 0 0 0.75rem; }
+  .sentence { font-size: 15px; color: var(--color-text-primary); margin: 0 0 0.75rem; line-height: 1.6; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-choice { padding: 6px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 14px; cursor: pointer; transition: background 0.15s; }
+  .btn-choice:hover { background: var(--color-background-tertiary); }
+  .btn-choice.correct { background: #EAF3DE; border-color: #639922; color: #3B6D11; }
+  .btn-choice.wrong { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+  .feedback { font-size: 13px; margin: 8px 0 0; min-height: 18px; }
+  .feedback.ok { color: #3B6D11; }
+  .feedback.ko { color: #A32D2D; }
+  .input-blank { border: none; border-bottom: 1.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); font-size: 15px; width: 72px; text-align: center; outline: none; padding: 2px 4px; }
+  .input-blank:focus { border-bottom-color: #178FD8; }
+  .input-blank.correct { border-bottom-color: #639922; color: #3B6D11; }
+  .input-blank.wrong { border-bottom-color: #A32D2D; color: #A32D2D; }
+  .check-btn { padding: 6px 18px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 14px; cursor: pointer; margin-top: 10px; }
+  .check-btn:hover { background: var(--color-background-tertiary); }
+  .score-bar { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; display: flex; align-items: center; gap: 16px; margin-bottom: 2rem; }
+  .score-num { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .score-label { font-size: 13px; color: var(--color-text-secondary); }
+  .tab-row { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn { padding: 6px 16px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); font-size: 14px; cursor: pointer; }
+  .tab-btn.active { background: var(--color-background-primary); border-color: var(--color-border-primary); color: var(--color-text-primary); font-weight: 500; }
+  .recap-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 1rem; }
+  .recap-table th { text-align: left; color: var(--color-text-secondary); font-weight: 500; padding: 6px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .recap-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  .recap-table tr:last-child td { border-bottom: none; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+  .pill-qui { background: #E6F1FB; color: #0C447C; }
+  .pill-que { background: #EEEDFE; color: #3C3489; }
+  .pill-ou { background: #E1F5EE; color: #085041; }
+</style>
+
+<h2 class="sr-only">Exercices sur les pronoms relatifs qui, que, où — thème des vacances</h2>
+
+<div style="padding: 1.25rem 0 0;">
+
+  <div style="display:flex; align-items:center; gap: 12px; margin-bottom: 1.5rem;">
+    <div style="flex:1;">
+      <p style="font-size:18px; font-weight:500; margin:0; color:var(--color-text-primary);">Pronoms relatifs — Les vacances</p>
+      <p style="font-size:13px; color:var(--color-text-secondary); margin:4px 0 0;">Niveau A1 · qui / que / où</p>
+    </div>
+    <div class="score-bar" style="margin:0; padding: 0.6rem 1rem;">
+      <span class="score-num" id="score">0</span>
+      <div>
+        <div class="score-label">bonnes réponses</div>
+        <div id="score-total" style="font-size:12px; color:var(--color-text-secondary);">sur 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('qcm')">Choisir le bon mot</button>
+    <button class="tab-btn" onclick="showTab('trous')">Compléter les trous</button>
+    <button class="tab-btn" onclick="showTab('relier')">Relier les phrases</button>
+    <button class="tab-btn" onclick="showTab('recap')">Rappel de cours</button>
+  </div>
+
+  <div id="tab-qcm">
+    <p class="ex-sub">Choisissez le bon pronom relatif.</p>
+    <div id="qcm-container"></div>
+  </div>
+
+  <div id="tab-trous" style="display:none;">
+    <p class="ex-sub">Écrivez <b>qui</b>, <b>que</b> ou <b>où</b> dans chaque espace.</p>
+    <div id="trous-container"></div>
+    <button class="check-btn" onclick="checkTrous()">Vérifier mes réponses</button>
+  </div>
+
+  <div id="tab-relier" style="display:none;">
+    <p class="ex-sub">Cliquez sur une phrase de gauche puis sur une phrase de droite pour les relier.</p>
+    <div id="relier-container" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
+    <div id="relier-result" style="margin-top:1rem; font-size:14px; color:var(--color-text-secondary);"></div>
+  </div>
+
+  <div id="tab-recap" style="display:none;">
+    <div class="ex-card">
+      <table class="recap-table">
+        <thead>
+          <tr><th>Pronom</th><th>Rôle</th><th>Exemple vacances</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill pill-qui">qui</span></td>
+            <td>sujet du verbe qui suit</td>
+            <td>C'est un hôtel <b>qui</b> est très beau.</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-que">que / qu'</span></td>
+            <td>complément d'objet direct</td>
+            <td>C'est la plage <b>que</b> je préfère.</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-ou">où</span></td>
+            <td>lieu ou moment</td>
+            <td>C'est la ville <b>où</b> j'habite.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:13px; color:var(--color-text-secondary); margin:0.5rem 0 0;">💡 <b>Astuce</b> : <b>que</b> devient <b>qu'</b> devant une voyelle. Ex : la mer <b>qu'</b>il aime.</p>
+    </div>
+    <button class="check-btn" onclick="sendPrompt('Peux-tu me donner d\'autres explications sur qui, que, où en français A1 ?')">Plus d'explications ↗</button>
+  </div>
+
+</div>
+
+<script>
+const qcmData = [
+  { sentence: "C'est un hôtel ___ est très confortable.", answer: "qui", options: ["qui","que","où"], explain: "qui = sujet du verbe 'est'" },
+  { sentence: "Voilà la plage ___ nous adorons.", answer: "que", options: ["qui","que","où"], explain: "que = complément (nous adorons la plage)" },
+  { sentence: "Paris est la ville ___ j'habite.", answer: "où", options: ["qui","que","où"], explain: "où = lieu (j'habite à Paris)" },
+  { sentence: "C'est un guide ___ parle trois langues.", answer: "qui", options: ["qui","que","où"], explain: "qui = sujet du verbe 'parle'" },
+  { sentence: "Voilà le musée ___ nous avons visité.", answer: "que", options: ["qui","que","où"], explain: "que = complément (nous avons visité le musée)" },
+  { sentence: "L'été est la saison ___ je préfère.", answer: "que", options: ["qui","que","où"], explain: "que = complément (je préfère l'été)" },
+  { sentence: "C'est une île ___ il fait très chaud.", answer: "où", options: ["qui","que","où"], explain: "où = lieu (il fait chaud sur l'île)" },
+  { sentence: "Regarde la valise ___ est dans le couloir.", answer: "qui", options: ["qui","que","où"], explain: "qui = sujet du verbe 'est'" },
+  { sentence: "C'est le restaurant ___ on mange du poisson.", answer: "où", options: ["qui","que","où"], explain: "où = lieu (on mange dans le restaurant)" },
+  { sentence: "Voici le souvenir ___ j'ai acheté au marché.", answer: "que", options: ["qui","que","où"], explain: "que = complément (j'ai acheté le souvenir)" },
+];
+
+const trousData = [
+  { before: "C'est une plage", blank: "où", after: "on peut nager." },
+  { before: "Le bus", blank: "qui", after: "va à l'aéroport est en retard." },
+  { before: "Voilà la photo", blank: "que", after: "j'ai prise à Rome." },
+  { before: "C'est un pays", blank: "où", after: "il ne pleut jamais." },
+  { before: "Je cherche l'hôtel", blank: "que", after: "tu m'as recommandé." },
+  { before: "Il y a une piscine", blank: "qui", after: "est ouverte le soir." },
+  { before: "C'est le moment", blank: "où", after: "les enfants sont heureux." },
+  { before: "C'est un guide touristique", blank: "qui", after: "est très utile." },
+];
+
+const relierData = [
+  { left: "C'est une destination", right: "qui offre beaucoup d'activités.", rel: "qui" },
+  { left: "Voilà la mer", right: "que nous voyons depuis l'hôtel.", rel: "que" },
+  { left: "C'est le café", right: "où nous prenons le petit-déjeuner.", rel: "où" },
+  { left: "J'aime les vacances", right: "qui commencent en juillet.", rel: "qui" },
+  { left: "C'est le passeport", right: "que tu as oublié à la maison !", rel: "que" },
+];
+
+let scores = { qcm: 0, trous: 0, relier: 0 };
+let totals = { qcm: 0, trous: 0, relier: 0 };
+let qcmDone = {};
+let trousDone = false;
+let relierDone = {};
+let relierSelected = null;
+let relierMatched = {};
+
+function updateScore() {
+  const s = scores.qcm + scores.trous + scores.relier;
+  const t = totals.qcm + totals.trous + totals.relier;
+  document.getElementById('score').textContent = s;
+  document.getElementById('score-total').textContent = 'sur ' + t;
+}
+
+function showTab(name) {
+  ['qcm','trous','relier','recap'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['qcm','trous','relier','recap'][i] === name);
+  });
+}
+
+function buildQcm() {
+  const c = document.getElementById('qcm-container');
+  totals.qcm = qcmData.length;
+  c.innerHTML = qcmData.map((q, i) => `
+    <div class="ex-card" id="qcm-${i}">
+      <p class="sentence">${q.sentence.replace('___','<span style="color:var(--color-text-secondary)">___</span>')}</p>
+      <div class="btn-group">
+        ${q.options.map(o => `<button class="btn-choice" onclick="answerQcm(${i},'${o}')">${o}</button>`).join('')}
+      </div>
+      <p class="feedback" id="fb-qcm-${i}"></p>
+    </div>`).join('');
+  updateScore();
+}
+
+function answerQcm(i, choice) {
+  if (qcmDone[i]) return;
+  qcmDone[i] = true;
+  const q = qcmData[i];
+  const card = document.getElementById('qcm-' + i);
+  const fb = document.getElementById('fb-qcm-' + i);
+  card.querySelectorAll('.btn-choice').forEach(b => {
+    if (b.textContent === q.answer) b.classList.add('correct');
+    else if (b.textContent === choice && choice !== q.answer) b.classList.add('wrong');
+    b.style.pointerEvents = 'none';
+  });
+  if (choice === q.answer) {
+    fb.textContent = '✓ Bravo ! ' + q.explain;
+    fb.className = 'feedback ok';
+    scores.qcm++;
+  } else {
+    fb.textContent = '✗ La bonne réponse est « ' + q.answer + ' ». ' + q.explain;
+    fb.className = 'feedback ko';
+  }
+  updateScore();
+}
+
+function buildTrous() {
+  const c = document.getElementById('trous-container');
+  c.innerHTML = trousData.map((q, i) => `
+    <div class="ex-card">
+      <p class="sentence">${q.before} <input class="input-blank" id="trou-${i}" type="text" autocomplete="off" placeholder="???"> ${q.after}</p>
+    </div>`).join('');
+  totals.trous = trousData.length;
+  updateScore();
+}
+
+function checkTrous() {
+  if (trousDone) return;
+  trousDone = true;
+  let good = 0;
+  trousData.forEach((q, i) => {
+    const inp = document.getElementById('trou-' + i);
+    const val = inp.value.trim().toLowerCase();
+    inp.disabled = true;
+    if (val === q.blank) {
+      inp.classList.add('correct');
+      good++;
+    } else {
+      inp.classList.add('wrong');
+      inp.title = 'Réponse : ' + q.blank;
+      inp.style.textDecoration = 'line-through';
+      const span = document.createElement('span');
+      span.textContent = ' ' + q.blank;
+      span.style.cssText = 'color:#3B6D11;font-size:14px;font-weight:500;margin-left:4px;';
+      inp.insertAdjacentElement('afterend', span);
+    }
+  });
+  scores.trous = good;
+  updateScore();
+}
+
+function buildRelier() {
+  const c = document.getElementById('relier-container');
+  const shuffledRight = [...relierData].sort(() => Math.random() - 0.5);
+  c.innerHTML = '';
+  const leftCol = document.createElement('div');
+  const rightCol = document.createElement('div');
+  leftCol.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+  rightCol.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
+  relierData.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn-choice';
+    b.textContent = r.left;
+    b.dataset.idx = i;
+    b.onclick = () => selectLeft(i, b);
+    leftCol.appendChild(b);
+  });
+  shuffledRight.forEach((r, i) => {
+    const origIdx = relierData.indexOf(r);
+    const b = document.createElement('button');
+    b.className = 'btn-choice';
+    b.textContent = r.right;
+    b.dataset.orig = origIdx;
+    b.onclick = () => selectRight(origIdx, b);
+    rightCol.appendChild(b);
+  });
+  c.appendChild(leftCol);
+  c.appendChild(rightCol);
+  totals.relier = relierData.length;
+  updateScore();
+}
+
+function selectLeft(idx, btn) {
+  if (relierMatched[idx]) return;
+  document.querySelectorAll('#relier-container .btn-choice').forEach(b => b.style.outline = '');
+  relierSelected = { idx, btn };
+  btn.style.outline = '2px solid #178FD8';
+}
+
+function selectRight(origIdx, btn) {
+  if (!relierSelected) return;
+  if (relierMatched[origIdx] || relierMatched[relierSelected.idx]) return;
+  const lBtn = relierSelected.btn;
+  const lIdx = relierSelected.idx;
+  lBtn.style.outline = '';
+  relierSelected = null;
+  if (lIdx === origIdx) {
+    lBtn.classList.add('correct');
+    btn.classList.add('correct');
+    lBtn.style.pointerEvents = 'none';
+    btn.style.pointerEvents = 'none';
+    relierMatched[lIdx] = true;
+    scores.relier++;
+    const pill = relierData[lIdx].rel;
+    btn.textContent = '(' + pill + ') ' + btn.textContent;
+  } else {
+    lBtn.classList.add('wrong');
+    btn.classList.add('wrong');
+    setTimeout(() => {
+      lBtn.classList.remove('wrong');
+      btn.classList.remove('wrong');
+    }, 700);
+  }
+  updateScore();
+  if (Object.keys(relierMatched).length === relierData.length) {
+    document.getElementById('relier-result').textContent = '🎉 Toutes les phrases sont bien reliées !';
+  }
+}
+
+buildQcm();
+buildTrous();
+buildRelier();
+</script>
